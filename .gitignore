@@ -52,3 +52,6 @@ Temporary Items
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# npm cache
+.npm-cache
