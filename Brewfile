@@ -92,6 +92,7 @@ cask "table-tool"
 cask "virtualbox"
 
 # Utilities
+cask "neat"
 cask "the-unarchiver"
 cask "tinypng4mac"
 
