@@ -22,6 +22,18 @@ if [ "$machine_type" = "work" ]; then
     export HOMEBREW_MACHINE=work
 fi
 
+# Trust third-party taps before brew bundle (Homebrew 4.7+ refuses untrusted taps)
+trusted_taps=(
+    arl/arl
+    dopplerhq/cli
+    oven-sh/bun
+    raine/workmux
+    shopify/shopify
+)
+for tap in "${trusted_taps[@]}"; do
+    brew trust "$tap"
+done
+
 # Install all packages from Brewfile using brew bundle
 gum_spin "Installing packages from Brewfile..." brew bundle --file="$DOTFILES_ROOT/Brewfile"
 
