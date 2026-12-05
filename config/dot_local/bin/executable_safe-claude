@@ -70,6 +70,11 @@ cat >"$PROFILE" <<SBEOF
 (allow ipc-posix*)
 (allow ipc-sysv*)
 
+; No Apple Events: osascript/JXA can't control the real Chrome, Safari, Finder, etc. outside this sandbox
+; (agents use the Playwright agent browsers instead). (deny default) already blocks them, along with
+; open/LaunchServices launching apps and URLs (error -54); this line keeps it explicit.
+(deny appleevent-send)
+
 ; ============================================
 ; FILE READ - HYBRID APPROACH
 ; ============================================
