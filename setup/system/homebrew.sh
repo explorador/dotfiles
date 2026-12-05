@@ -37,4 +37,12 @@ done
 # Install all packages from Brewfile using brew bundle
 gum_spin "Installing packages from Brewfile..." brew bundle --file="$DOTFILES_ROOT/Brewfile"
 
+# Agent browsers: Playwright MCP's own Chromium and Firefox (WebKit escapes safe-claude's sandbox), matching its bundled Playwright version.
+# Installed to ~/.cache/ms-playwright (writable inside safe-claude). Skips browsers already installed.
+PLAYWRIGHT_CLI="$(brew --prefix playwright-mcp)/libexec/lib/node_modules/@playwright/mcp/node_modules/playwright/cli.js"
+if [ -f "$PLAYWRIGHT_CLI" ]; then
+    PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" \
+        gum_spin "Installing agent browsers (Playwright)..." node "$PLAYWRIGHT_CLI" install chromium firefox
+fi
+
 gum_status "success" "Homebrew setup complete!"

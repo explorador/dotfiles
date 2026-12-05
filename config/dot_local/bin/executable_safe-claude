@@ -77,77 +77,80 @@ cat >"$PROFILE" <<SBEOF
 ; (Pure allowlist was too restrictive for Claude to function)
 
 (allow file-read*)
+; Sandbox extensions let a helper process outside this sandbox (e.g. WebKit's, which macOS starts
+; separately) read a file, so the deny rules below apply to issuing them as well as to reading.
+(allow file-issue-extension)
 
 ; --- DENY: Credentials & Keys ---
 ; Block .ssh but allow public keys and known_hosts (needed for git push)
-(deny file-read* (subpath "$HOME/.ssh"))
-(allow file-read* (regex #"\\.pub$"))
-(allow file-read* (literal "$HOME/.ssh/known_hosts"))
-(deny file-read* (subpath "$HOME/.aws"))
-(deny file-read* (subpath "$HOME/.gnupg"))
-(deny file-read* (subpath "$HOME/.gpg"))
-(deny file-read* (literal "$HOME/.netrc"))
+(deny file-read* file-issue-extension (subpath "$HOME/.ssh"))
+(allow file-read* file-issue-extension (regex #"\\.pub$"))
+(allow file-read* file-issue-extension (literal "$HOME/.ssh/known_hosts"))
+(deny file-read* file-issue-extension (subpath "$HOME/.aws"))
+(deny file-read* file-issue-extension (subpath "$HOME/.gnupg"))
+(deny file-read* file-issue-extension (subpath "$HOME/.gpg"))
+(deny file-read* file-issue-extension (literal "$HOME/.netrc"))
 ; gh config readable (tokens stored in Keychain via --secure-storage, not here)
 ; (deny file-read* (subpath "$HOME/.config/gh"))
-(deny file-read* (subpath "$HOME/.docker"))
-(deny file-read* (subpath "$HOME/.kube"))
+(deny file-read* file-issue-extension (subpath "$HOME/.docker"))
+(deny file-read* file-issue-extension (subpath "$HOME/.kube"))
 ; Keychains: needed for gh --secure-storage (Security framework XPC still needs some file access)
 ; (deny file-read* (subpath "$HOME/Library/Keychains"))
-(deny file-read* (literal "$HOME/.anthropic"))
+(deny file-read* file-issue-extension (literal "$HOME/.anthropic"))
 
 ; --- DENY: Cloud Provider Credentials ---
-(deny file-read* (subpath "$HOME/.config/gcloud"))
-(deny file-read* (subpath "$HOME/.azure"))
-(deny file-read* (subpath "$HOME/.terraform.d"))
-(deny file-read* (subpath "$HOME/.config/op"))
-(deny file-read* (subpath "$HOME/.local/share/keyrings"))
-(deny file-read* (subpath "$HOME/.config/hub"))
+(deny file-read* file-issue-extension (subpath "$HOME/.config/gcloud"))
+(deny file-read* file-issue-extension (subpath "$HOME/.azure"))
+(deny file-read* file-issue-extension (subpath "$HOME/.terraform.d"))
+(deny file-read* file-issue-extension (subpath "$HOME/.config/op"))
+(deny file-read* file-issue-extension (subpath "$HOME/.local/share/keyrings"))
+(deny file-read* file-issue-extension (subpath "$HOME/.config/hub"))
 
 ; --- DENY: Package Manager Credentials ---
-(deny file-read* (literal "$HOME/.npmrc"))
-(deny file-read* (literal "$HOME/.yarnrc"))
-(deny file-read* (literal "$HOME/.pypirc"))
-(deny file-read* (literal "$HOME/.gem/credentials"))
-(deny file-read* (literal "$HOME/.cargo/credentials"))
-(deny file-read* (literal "$HOME/.cargo/credentials.toml"))
+(deny file-read* file-issue-extension (literal "$HOME/.npmrc"))
+(deny file-read* file-issue-extension (literal "$HOME/.yarnrc"))
+(deny file-read* file-issue-extension (literal "$HOME/.pypirc"))
+(deny file-read* file-issue-extension (literal "$HOME/.gem/credentials"))
+(deny file-read* file-issue-extension (literal "$HOME/.cargo/credentials"))
+(deny file-read* file-issue-extension (literal "$HOME/.cargo/credentials.toml"))
 
 ; --- DENY: Git Credentials ---
-(deny file-read* (literal "$HOME/.git-credentials"))
-(deny file-read* (subpath "$HOME/.config/git/credentials"))
+(deny file-read* file-issue-extension (literal "$HOME/.git-credentials"))
+(deny file-read* file-issue-extension (subpath "$HOME/.config/git/credentials"))
 
 ; --- DENY: Password Managers ---
-(deny file-read* (subpath "$HOME/.password-store"))
-(deny file-read* (subpath "$HOME/.1password"))
-(deny file-read* (subpath "$HOME/Library/Group Containers"))
+(deny file-read* file-issue-extension (subpath "$HOME/.password-store"))
+(deny file-read* file-issue-extension (subpath "$HOME/.1password"))
+(deny file-read* file-issue-extension (subpath "$HOME/Library/Group Containers"))
 
 ; --- DENY: Shell History ---
-(deny file-read* (literal "$HOME/.bash_history"))
-(deny file-read* (literal "$HOME/.zsh_history"))
-(deny file-read* (literal "$HOME/.zhistory"))
-(deny file-read* (literal "$HOME/.local/share/fish/fish_history"))
-(deny file-read* (literal "$HOME/.lesshst"))
-(deny file-read* (literal "$HOME/.wget-hsts"))
+(deny file-read* file-issue-extension (literal "$HOME/.bash_history"))
+(deny file-read* file-issue-extension (literal "$HOME/.zsh_history"))
+(deny file-read* file-issue-extension (literal "$HOME/.zhistory"))
+(deny file-read* file-issue-extension (literal "$HOME/.local/share/fish/fish_history"))
+(deny file-read* file-issue-extension (literal "$HOME/.lesshst"))
+(deny file-read* file-issue-extension (literal "$HOME/.wget-hsts"))
 
 ; --- DENY: Browser Sensitive Data (passwords, cookies, history) ---
 ; Block specific sensitive files rather than entire browser directories
-(deny file-read* (regex #"/Chrome.*/Login Data"))
-(deny file-read* (regex #"/Chrome.*/Cookies"))
-(deny file-read* (regex #"/Chrome.*/History"))
-(deny file-read* (regex #"/Chrome.*/Web Data"))
-(deny file-read* (regex #"/Firefox.*/logins\\.json"))
-(deny file-read* (regex #"/Firefox.*/cookies\\.sqlite"))
-(deny file-read* (regex #"/Firefox.*/places\\.sqlite"))
-(deny file-read* (regex #"/Safari.*/History"))
-(deny file-read* (regex #"/Safari.*/Cookies"))
-(deny file-read* (subpath "$HOME/Library/Cookies"))
+(deny file-read* file-issue-extension (regex #"/Chrome.*/Login Data"))
+(deny file-read* file-issue-extension (regex #"/Chrome.*/Cookies"))
+(deny file-read* file-issue-extension (regex #"/Chrome.*/History"))
+(deny file-read* file-issue-extension (regex #"/Chrome.*/Web Data"))
+(deny file-read* file-issue-extension (regex #"/Firefox.*/logins\\.json"))
+(deny file-read* file-issue-extension (regex #"/Firefox.*/cookies\\.sqlite"))
+(deny file-read* file-issue-extension (regex #"/Firefox.*/places\\.sqlite"))
+(deny file-read* file-issue-extension (regex #"/Safari.*/History"))
+(deny file-read* file-issue-extension (regex #"/Safari.*/Cookies"))
+(deny file-read* file-issue-extension (subpath "$HOME/Library/Cookies"))
 
 ; --- DENY: Communication Apps ---
-(deny file-read* (subpath "$HOME/Library/Messages"))
-(deny file-read* (subpath "$HOME/Library/Mail"))
+(deny file-read* file-issue-extension (subpath "$HOME/Library/Messages"))
+(deny file-read* file-issue-extension (subpath "$HOME/Library/Mail"))
 
 ; --- DENY: Key file patterns ---
-(deny file-read* (regex #"\\.pem$"))
-(deny file-read* (regex #"/\\.env"))
+(deny file-read* file-issue-extension (regex #"\\.pem$"))
+(deny file-read* file-issue-extension (regex #"/\\.env"))
 
 ; ============================================
 ; FILE WRITE - RESTRICTED TO SAFE LOCATIONS
@@ -182,6 +185,19 @@ $WORKTREE_RULES
 ; Puppeteer/Playwright caches (browser runs outside sandbox, connects via CDP)
 (allow file-write* (subpath "$HOME/.cache/puppeteer"))
 (allow file-write* (subpath "$HOME/.cache/ms-playwright"))
+
+; Agent browsers: Playwright MCP's own Chromium and Firefox, launched inside this sandbox with
+; in-memory profiles (--isolated), never the real Chrome/Firefox/Safari profiles.
+; Playwright's registry of running browsers (path is hard-coded to the macOS cache dir)
+(allow file-write* (subpath "$HOME/Library/Caches/ms-playwright/b"))
+; Needed by the agent browsers inside this sandbox: WebKit hands its helper processes sandbox
+; extensions (it keeps its own sandbox), and Firefox/WebKit need IOKit (GPU) and preference reads.
+; File extensions are allowed in the FILE READ section (minus the denied paths); write extensions are
+; refused here because the helpers run outside this sandbox and could otherwise write anywhere.
+(deny file-issue-extension (extension-class "com.apple.app-sandbox.read-write"))
+(allow mach-issue-extension)
+(allow iokit-open)
+(allow user-preference-read)
 
 ; Yarn Berry cache
 (allow file-write* (subpath "$HOME/.yarn"))
