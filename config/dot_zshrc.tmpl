@@ -65,6 +65,11 @@ source ~/.config/zsh/aliases.zsh
 # Dev Tools Initialization
 # ===========================================
 
+# SSH agent: macOS's agent forgets keys on reboot, so add the key when it's empty (GitHub's documented fix).
+# Uses the passphrase saved in the Keychain, if the key has one (asks once otherwise, then saves it).
+# Git signing and push inside safe-claude go through the agent, since the sandbox can't read ~/.ssh keys.
+ssh-add -l >/dev/null 2>&1 || /usr/bin/ssh-add -q --apple-use-keychain ~/.ssh/id_rsa
+
 # Zoxide (smart cd)
 eval "$(zoxide init zsh)"
 
