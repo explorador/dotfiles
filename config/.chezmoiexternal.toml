@@ -6,6 +6,22 @@ exact = true
 stripComponents = 1
 refreshPeriod = "168h"
 
+# tmux-resurrect: save and restore tmux sessions (windows, panes, folders, programs)
+[".config/tmux/plugins/tmux-resurrect"]
+type = "archive"
+url = "https://github.com/tmux-plugins/tmux-resurrect/archive/refs/heads/master.tar.gz"
+exact = true
+stripComponents = 1
+refreshPeriod = "168h"
+
+# tmux-continuum: saves every 15 minutes with tmux-resurrect, and restores the last save when tmux starts
+[".config/tmux/plugins/tmux-continuum"]
+type = "archive"
+url = "https://github.com/tmux-plugins/tmux-continuum/archive/refs/heads/master.tar.gz"
+exact = true
+stripComponents = 1
+refreshPeriod = "168h"
+
 # Oh My Zsh
 [".oh-my-zsh"]
 type = "archive"
