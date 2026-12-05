@@ -1,17 +1,13 @@
 {{- /* chezmoi:modify-template */ -}}
 {{- $config := fromJson .chezmoi.stdin -}}
 {{- $config = setValueAtPath "mcpServers.chrome-devtools" (dict "type" "stdio" "command" "/opt/homebrew/bin/chrome-devtools-mcp" "args" (list "--browser-url=http://127.0.0.1:9222") "env" (dict "VOLTA_BYPASS" "1")) $config -}}
-{{- /* Agent browsers: Playwright's own builds (not the installed Chrome/Firefox/Safari), headed.
-       --isolated: fresh in-memory profile per session (no logins kept, so sessions never lock each other out).
-       --allow-unrestricted-file-access: allows file:// URLs; the safe-claude sandbox still decides what's readable.
-       They run inside safe-claude's sandbox, where Chromium's and Firefox's own sandboxes can't start
-       (macOS doesn't allow nesting), so those are turned off; the safe-claude sandbox still applies. */ -}}
-{{- $browsersPath := joinPath .chezmoi.homeDir ".cache/ms-playwright" -}}
-{{- $common := list "--isolated" "--allow-unrestricted-file-access" -}}
-{{- $env := dict "PLAYWRIGHT_BROWSERS_PATH" $browsersPath -}}
-{{- $firefoxEnv := dict "PLAYWRIGHT_BROWSERS_PATH" $browsersPath "MOZ_DISABLE_CONTENT_SANDBOX" "1" "MOZ_DISABLE_GMP_SANDBOX" "1" "MOZ_DISABLE_RDD_SANDBOX" "1" "MOZ_DISABLE_SOCKET_PROCESS_SANDBOX" "1" "MOZ_DISABLE_GPU_SANDBOX" "1" "MOZ_DISABLE_UTILITY_SANDBOX" "1" -}}
-{{- $config = setValueAtPath "mcpServers.playwright-chromium" (dict "type" "stdio" "command" "/opt/homebrew/bin/playwright-mcp" "args" (concat (list "--browser" "chromium" "--no-sandbox") $common) "env" $env) $config -}}
-{{- $config = setValueAtPath "mcpServers.playwright-firefox" (dict "type" "stdio" "command" "/opt/homebrew/bin/playwright-mcp" "args" (concat (list "--browser" "firefox") $common) "env" $firefoxEnv) $config -}}
+{{- /* Agent browsers: Playwright's own Chromium/Firefox (not the installed browsers), headed, fresh profile
+       per session. agent-browser-mcp picks the sandbox settings: browser sandbox off inside safe-claude
+       (its sandbox applies instead), on in plain claude sessions. */ -}}
+{{- $wrapper := joinPath .chezmoi.homeDir ".local/bin/agent-browser-mcp" -}}
+{{- range $browser := list "chromium" "firefox" -}}
+{{- $config = setValueAtPath (printf "mcpServers.playwright-%s" $browser) (dict "type" "stdio" "command" $wrapper "args" (list $browser) "env" (dict)) $config -}}
+{{- end -}}
 {{- /* No WebKit: macOS starts WebKit's networking/rendering processes itself, outside safe-claude's sandbox,
        so it can read files the sandbox blocks (e.g. ~/.zsh_history via file://). */ -}}
 {{- $_ := unset $config.mcpServers "playwright-webkit" -}}

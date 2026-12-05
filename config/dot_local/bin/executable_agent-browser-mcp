@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# agent-browser-mcp: Start Playwright MCP with its own Chromium or Firefox (never the installed browsers
+# or their profiles), with a fresh in-memory profile per session (--isolated).
+# Usage: agent-browser-mcp chromium|firefox
+#
+# Two modes, picked by the SAFE_CLAUDE marker that safe-claude sets:
+# - Inside safe-claude: the browser's own sandbox is off, because macOS can't start it inside
+#   safe-claude's sandbox-exec (no nesting). safe-claude's sandbox protects files instead, so file://
+#   URLs are allowed and it decides what's readable.
+# - Anywhere else (plain claude): the browser's own sandbox stays on and file:// URLs are blocked.
+
+BROWSER="${1:-}"
+case "$BROWSER" in
+  chromium | firefox) ;;
+  *)
+    echo "Usage: agent-browser-mcp chromium|firefox" >&2
+    exit 1
+    ;;
+esac
+
+# Outside every path safe-claude can write to, so an agent can't swap the browser binaries
+export PLAYWRIGHT_BROWSERS_PATH="$HOME/Library/Caches/ms-playwright-agent"
+
+ARGS=(--browser "$BROWSER" --isolated)
+
+if [ "${SAFE_CLAUDE:-}" = "1" ]; then
+  ARGS+=(--allow-unrestricted-file-access)
+  if [ "$BROWSER" = "chromium" ]; then
+    ARGS+=(--no-sandbox)
+  else
+    export MOZ_DISABLE_CONTENT_SANDBOX=1 MOZ_DISABLE_GMP_SANDBOX=1 MOZ_DISABLE_RDD_SANDBOX=1 \
+      MOZ_DISABLE_SOCKET_PROCESS_SANDBOX=1 MOZ_DISABLE_GPU_SANDBOX=1 MOZ_DISABLE_UTILITY_SANDBOX=1
+  fi
+elif [ "$BROWSER" = "chromium" ]; then
+  ARGS+=(--sandbox)
+fi
+
+exec /opt/homebrew/bin/playwright-mcp "${ARGS[@]}"
